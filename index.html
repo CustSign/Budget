@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spending</title>
+<meta name="theme-color" content="#0b1f4b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spending">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#eef1f7;--band:#0b1f4b;--card:#fff;--ink:#0b1f4b;--mute:#5a6788;--line:#d9dfec;--ok:#0b7a4b;--bad:#e0115f}
+@media (prefers-color-scheme:dark){:root{--bg:#070f26;--card:#0f1d42;--ink:#e9eefc;--mute:#9aa8cc;--line:#22325e;--ok:#4fd39a}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-family:"Red Hat Display",system-ui,-apple-system,sans-serif}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid #6aa0ff;outline-offset:2px}
+[hidden]{display:none!important}
+.top{background:var(--band);color:#fff;padding:calc(env(safe-area-inset-top) + 20px) max(5vw,16px) 70px;text-align:center}
+.top h1{margin:0;font-size:20px;font-weight:600}
+.top p{margin:4px 0 0;color:#b9c6ea;font-size:14px}
+.wrap{max-width:460px;margin:-52px auto 0;padding:0 16px calc(env(safe-area-inset-bottom) + 40px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(11,31,75,.12)}
+form{display:flex;gap:10px;flex-wrap:wrap}
+.amt{position:relative;flex:1 1 160px}
+.amt span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:20px}
+.amt input,.txt{width:100%;height:58px;border:2px solid var(--line);border-radius:12px;padding:0 14px 0 32px;font-size:24px;background:transparent;color:var(--ink)}
+.txt{padding-left:14px;font-size:18px;height:52px}
+.amt input:focus,.txt:focus{border-color:#6aa0ff;outline:none}
+.go{height:58px;padding:0 20px;border:0;border-radius:12px;background:var(--bad);color:#fff;font-weight:500;font-size:17px;cursor:pointer}
+.go:disabled{opacity:.5}
+.err{min-height:20px;margin:6px 2px 0;color:var(--bad);font-size:14px}
+.left{margin-top:10px;padding-top:18px;border-top:1px solid var(--line);text-align:center}
+.left small{display:block;color:var(--mute);font-size:14px}
+.big{font-size:clamp(48px,15vw,72px);font-weight:700;line-height:1.05;margin:4px 0;color:var(--ok);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big.over{color:var(--bad)}
+.meta{color:var(--mute);font-size:14px}
+label.lab{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
+.who-btns{display:flex;gap:10px}
+.who-btns button{flex:1;height:48px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.who-btns button.on{border-color:var(--band);background:var(--band);color:#fff}
+.list{margin-top:22px}
+.list h2{font-size:16px;margin:0 0 8px;font-weight:600}
+.list ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.list li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list .who{flex:1;font-size:14px;color:var(--mute)}
+.list .who b{color:var(--ink);font-weight:500}
+.list .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
+.list .v.ref{color:var(--ok)}
+.x{min-width:64px;height:36px;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:10px;cursor:pointer;font-size:13px}
+.x.sure{background:var(--bad);border-color:var(--bad);color:#fff}
+.empty{padding:16px;text-align:center;color:var(--mute);font-size:14px}
+.hint{color:var(--mute);font-size:13px;margin:8px 2px 0}
+.links{display:flex;justify-content:space-between;margin-top:26px;font-size:14px}
+.links button{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;padding:10px 0;min-height:44px}
+.payday{margin-top:12px;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:16px}
+.payday h2{font-size:16px;margin:0 0 4px;font-weight:600}
+.payday p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.payday .go{background:var(--band)}
+.confirm{margin-top:10px;font-size:14px}
+.confirm button{margin:8px 8px 0 0;height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.confirm .yes{background:var(--bad);border-color:var(--bad);color:#fff}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Pay period spending</h1>
+  <p id="period">Loading…</p>
+</header>
+
+<main class="wrap">
+  <!-- First-time setup on each phone -->
+  <section class="card" id="setup" hidden aria-label="Set up this phone">
+    <h2 style="margin:0 0 4px;font-size:18px">Set up this phone</h2>
+    <p class="meta" style="margin:0">You only do this once.</p>
+    <label class="lab">Who's using this phone?</label>
+    <div class="who-btns" id="whoBtns">
+      <button type="button" data-n="Matt">Matt</button>
+      <button type="button" data-n="Staci">Staci</button>
+    </div>
+    <form id="sf" autocomplete="off" style="margin-top:4px">
+      <label class="lab" for="pin" style="width:100%;margin-bottom:0">Family PIN</label>
+      <input class="txt" id="pin" inputmode="numeric" type="password" placeholder="PIN" style="flex:1 1 140px">
+      <button class="go" style="background:var(--band)">Continue</button>
+    </form>
+    <p class="err" id="serr" role="alert"></p>
+  </section>
+
+  <!-- Main screen -->
+  <div id="app" hidden>
+    <section class="card" aria-label="Add a purchase">
+      <form id="f" autocomplete="off">
+        <label class="amt"><span>$</span><input id="amt" inputmode="decimal" placeholder="0.00" aria-label="Purchase amount"></label>
+        <button class="go" id="go">Subtract</button>
+      </form>
+      <p class="err" id="err" role="alert"></p>
+      <div class="left">
+        <small id="leftLabel">Left this pay period</small>
+        <div class="big" id="left" aria-live="polite">—</div>
+        <div class="meta" id="spent"></div>
+      </div>
+    </section>
+
+    <section class="list" aria-label="Purchases this pay period">
+      <h2>This pay period</h2>
+      <ul id="items"><li class="empty">No purchases yet.</li></ul>
+      <p class="hint">Typed a wrong amount? Tap Undo next to it. Got a refund? Enter it with a minus sign, like -20.</p>
+    </section>
+
+    <div class="links">
+      <button type="button" id="openPay">Payday</button>
+      <button type="button" id="reset">Change name or PIN</button>
+    </div>
+
+    <section class="payday" id="payday" hidden aria-label="Start a new pay period">
+      <h2>Start a new pay period</h2>
+      <p>Enter the spending money in Payroll for this pay period. Old purchases stay in the sheet but stop counting.</p>
+      <form id="pf" autocomplete="off">
+        <label class="amt"><span>$</span><input id="pamt" inputmode="decimal" placeholder="1,635.76" aria-label="Starting amount"></label>
+        <input class="txt" id="ppin" inputmode="numeric" type="password" placeholder="Payday PIN" aria-label="Payday PIN" style="flex:1 1 120px">
+        <button class="go" id="pgo">Start</button>
+      </form>
+      <div class="confirm" id="pconf" hidden><span id="pmsg"></span><br>
+        <button class="yes" id="pyes" type="button">Yes, start it</button><button id="pno" type="button">Cancel</button></div>
+      <p class="err" id="perr" role="alert"></p>
+    </section>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const API = window.BUDGET_API || "";
+const money = n => (n < 0 ? "-" : "") + "$" + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const parse = s => { const n = parseFloat(String(s).replace(/[$,\s]/g, "")); return isFinite(n) ? Math.round(n * 100) / 100 : NaN; };
+const when = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString(undefined, {month: "short", day: "numeric"}) + ", " + d.toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"}); };
+const store = {
+  get: k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+  del: k => { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+let state = null, armed = null, busy = false, pending = NaN, pickedName = store.get("who");
+
+async function call(body) {
+  if (!API || API.indexOf("PASTE_") === 0) throw new Error("noapi");
+  const res = await fetch(API, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({...body, pin: store.get("pin") || body.pin})});
+  return res.json();
+}
+
+function showSetup(msg) {
+  $("app").hidden = true; $("setup").hidden = false;
+  $("period").textContent = "Welcome";
+  $("serr").textContent = msg || "";
+  markWho();
+}
+function markWho() {
+  for (const b of $("whoBtns").querySelectorAll("button")) b.classList.toggle("on", b.dataset.n === pickedName);
+}
+
+function render() {
+  if (!state) return;
+  const p = state.period;
+  if (!p) {
+    $("period").textContent = "Waiting for the first payday amount";
+    $("left").textContent = "—"; $("spent").textContent = "Tap Payday below to set it.";
+    $("items").innerHTML = '<li class="empty">No purchases yet.</li>';
+    return;
+  }
+  $("period").textContent = "Pay period started " + when(p.startedAt).split(",")[0];
+  const big = $("left");
+  big.textContent = money(state.left);
+  big.classList.toggle("over", state.left < 0);
+  $("leftLabel").textContent = state.left < 0 ? "Over budget this pay period" : "Left this pay period";
+  $("spent").textContent = "Started with " + money(p.amount) + " · spent " + money(state.spent);
+  renderList();
+}
+
+function renderList() {
+  const ul = $("items");
+  const list = [...(state.purchases || [])].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  if (!list.length) { ul.innerHTML = '<li class="empty">No purchases yet.</li>'; return; }
+  ul.textContent = "";
+  for (const x of list) {
+    const li = document.createElement("li");
+    const who = document.createElement("div"); who.className = "who";
+    const b = document.createElement("b"); b.textContent = x.who || "Someone";
+    who.append(b, " · " + when(x.at));
+    const v = document.createElement("span");
+    v.className = "v" + (x.amount < 0 ? " ref" : "");
+    v.textContent = x.amount < 0 ? "+" + money(-x.amount) : "-" + money(x.amount);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "x" + (armed === x.id ? " sure" : "");
+    btn.textContent = armed === x.id ? "Delete?" : "Undo";
+    btn.addEventListener("click", () => undo(x.id));
+    li.append(who, v, btn);
+    ul.append(li);
+  }
+}
+
+function handle(r, errEl) {
+  if (!r || !r.ok) {
+    if (r && r.error === "pin") { store.del("pin"); showSetup("That PIN didn't work. Try again."); return false; }
+    const msgs = {amount: "Enter an amount, like 42.50", noperiod: "No pay period yet. Tap Payday below first.", paydaypin: "Wrong payday PIN."};
+    if (errEl) errEl.textContent = msgs[r && r.error] || "Something went wrong. Try again.";
+    return false;
+  }
+  state = r; render(); return true;
+}
+
+function netErr(e, el) {
+  el.textContent = e && e.message === "noapi" ? "The app isn't connected to Google yet (config.js)." : "Couldn't reach Google. Check your signal and try again.";
+}
+
+async function refresh() {
+  if (busy || !store.get("pin") || document.hidden) return;
+  try { handle(await call({action: "state"}), $("err")); } catch (e) { if (!state) netErr(e, $("err")); }
+}
+
+async function undo(id) {
+  if (armed !== id) { armed = id; renderList(); setTimeout(() => { if (armed === id) { armed = null; renderList(); } }, 4000); return; }
+  armed = null; busy = true;
+  try { handle(await call({action: "undo", id}), $("err")); } catch (e) { netErr(e, $("err")); }
+  busy = false;
+}
+
+$("whoBtns").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; pickedName = b.dataset.n; markWho(); });
+
+$("sf").addEventListener("submit", async e => {
+  e.preventDefault();
+  const pin = $("pin").value.trim();
+  if (!pickedName) { $("serr").textContent = "Tap your name first."; return; }
+  if (!pin) { $("serr").textContent = "Enter the family PIN."; return; }
+  $("serr").textContent = "Checking…";
+  try {
+    const r = await call({action: "state", pin});
+    if (!r.ok) { $("serr").textContent = "That PIN didn't work. Try again."; return; }
+    store.set("pin", pin); store.set("who", pickedName);
+    $("pin").value = ""; $("serr").textContent = "";
+    $("setup").hidden = true; $("app").hidden = false;
+    state = r; render();
+  } catch (e2) { netErr(e2, $("serr")); }
+});
+
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("err"); err.textContent = "";
+  const n = parse($("amt").value);
+  if (isNaN(n) || n === 0) { err.textContent = "Enter an amount, like 42.50"; return; }
+  $("go").disabled = true; $("go").textContent = "Saving…"; busy = true;
+  try {
+    if (handle(await call({action: "add", amount: n, who: store.get("who")}), err)) $("amt").value = "";
+  } catch (e2) { netErr(e2, err); }
+  busy = false; $("go").disabled = false; $("go").textContent = "Subtract";
+});
+$("amt").addEventListener("input", () => { $("err").textContent = ""; });
+
+$("openPay").addEventListener("click", () => { $("payday").hidden = !$("payday").hidden; $("ppin").value = store.get("paydayPin"); });
+$("reset").addEventListener("click", () => { store.del("pin"); showSetup(""); });
+
+$("pf").addEventListener("submit", e => {
+  e.preventDefault();
+  $("perr").textContent = "";
+  pending = parse($("pamt").value);
+  if (isNaN(pending) || pending < 0) { $("perr").textContent = "Enter the amount, like 1635.76"; return; }
+  if (!$("ppin").value.trim()) { $("perr").textContent = "Enter the payday PIN."; return; }
+  $("pmsg").textContent = "Start a new pay period with " + money(pending) + "? The counter resets on both phones.";
+  $("pconf").hidden = false;
+});
+$("pno").addEventListener("click", () => { $("pconf").hidden = true; });
+$("pyes").addEventListener("click", async () => {
+  $("pconf").hidden = true; busy = true;
+  const ppin = $("ppin").value.trim();
+  try {
+    if (handle(await call({action: "payday", amount: pending, paydayPin: ppin}), $("perr"))) {
+      store.set("paydayPin", ppin); $("pamt").value = ""; $("payday").hidden = true;
+    }
+  } catch (e) { netErr(e, $("perr")); }
+  busy = false;
+});
+
+if (store.get("pin") && store.get("who")) {
+  $("app").hidden = false;
+  refresh();
+} else {
+  showSetup("");
+}
+setInterval(refresh, 20000);
+document.addEventListener("visibilitychange", refresh);
+}
+</script>
+</body>
+</html>
